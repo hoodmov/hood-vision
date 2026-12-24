@@ -23,8 +23,7 @@ svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
 .erreur{color:var(--alerte)}
 
 /* Menu */
-.logo{display:flex;align-items:center;gap:10px;flex:none;font-size:20px;line-height:1;font-weight:450;letter-spacing:-.04em;white-space:nowrap}
-.logo img{border-radius:9px;box-shadow:0 0 0 1px #ffffff30}
+.logo{flex:none;font-size:27px;line-height:1.2;font-weight:450;letter-spacing:-.05em;white-space:nowrap;color:#ffffff73;text-shadow:0 0 9px #ffffff8c,0 0 2px #ffffff59}
 .barre{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:32px;padding:calc(var(--haut) + 16px) var(--bord) 30px;background:linear-gradient(#0d1016d9 30%,#0d101600);pointer-events:none}
 .barre>*{pointer-events:auto}
 .barre nav{display:flex;gap:2px;padding:4px;border-radius:30px;background:var(--verre);box-shadow:var(--filet);position:relative}
@@ -42,6 +41,11 @@ svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
 /* Images */
 .affiche{position:relative;aspect-ratio:2/3;border-radius:12px;background:var(--sol2);container-type:inline-size}
 .affiche img,.typo{border-radius:inherit}
+/* Affiches en verre : l'image laisse passer un peu la lumière du fond, avec un reflet et un filet */
+.affiche img{opacity:.88}
+.affiche .typo{opacity:.8}
+.affiche{background:var(--verre);backdrop-filter:blur(14px)}
+.reflet{position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(128deg,#ffffff42,#ffffff0a 26%,#fff0 48%,#ffffff12 78%,#ffffff24);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 1px 0 #ffffff66}
 .affiche img,.fond img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .typo{position:absolute;inset:0;overflow:hidden;display:flex;align-items:flex-end;padding:8cqw;background:linear-gradient(200deg,color-mix(in srgb,var(--c2) 55%,#8a95a6),var(--c2) 70%);color:#fff;box-shadow:inset 0 0 0 1px #ffffff24}
 .typo::before{content:'';position:absolute;left:14%;top:9%;width:74%;aspect-ratio:1;border-radius:50%;background:linear-gradient(var(--c1) 12%,color-mix(in srgb,var(--c1) 62%,#5a0f14) 52%,color-mix(in srgb,var(--c2) 80%,#000) 92%)}
@@ -76,7 +80,8 @@ svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
 .tuile{position:relative;display:block;width:var(--tuile);border-radius:12px}
 .reprise{width:clamp(210px,62vw,280px)}
 .reprise .vue{position:relative;aspect-ratio:16/9;border-radius:14px}
-.reprise .fond{border-radius:inherit}
+.reprise .fond{border-radius:inherit;opacity:.86}
+.reprise .jouer{border-radius:inherit;background:linear-gradient(128deg,#ffffff38,#ffffff08 28%,#fff0 60%,#ffffff1f);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 1px 0 #ffffff59}
 .reprise strong,.reprise>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reprise strong{margin-top:8px}
 .reprise>span{font-size:14px;color:var(--doux)}
@@ -263,8 +268,7 @@ input::placeholder{color:#8b94a3}
 .tele body{overflow:hidden;height:100vh}
 .tele #page{height:100vh;overflow-y:auto;scrollbar-width:none}
 .tele .barre{padding:22px var(--bord) 26px}
-.tele .logo{font-size:18px}
-.tele .logo img{width:28px;height:28px}
+.tele .logo{font-size:25px}
 /* Le flou en direct est trop lourd pour un Chromecast : verre plein sans flou */
 .tele *{backdrop-filter:none!important}
 .tele .barre nav{background:#2a3442e0}

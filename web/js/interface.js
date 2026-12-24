@@ -36,6 +36,7 @@ function affiche(f, taille = 'w342') {
   const b = h('div', { class: 'affiche' }), src = image(M(f)?.affiche, taille) || f.logo;
   const typo = () => b.append(composer(titreDe(f), anneeDe(f) || '', DEMO?.couleurs?.(f)));
   if (src) b.append(photo(src, '', typo)); else typo();
+  b.append(h('i', { class: 'reflet' }));
   return b;
 }
 function fond(f, taille = 'w1280') {
@@ -45,8 +46,6 @@ function fond(f, taille = 'w1280') {
   if (src) b.append(photo(src, ''));
   return b;
 }
-
-const logo = () => [h('img', { src: 'icone-180.png', alt: '', width: 34, height: 34 }), 'Hood Vision'];
 
 // --- morceaux d'interface ------------------------------------------------------
 const etoile = (n) => n > 0 && h('span', { class: 'note' }, icone('etoile'), nombre(n));
@@ -263,6 +262,7 @@ function pageTops() {
       if (f) return tuile(f, { rang: i + 1 });
       const b = h('div', { class: 'affiche' }), typo = () => b.append(composer(x.titre, x.date.slice(0, 4), DEMO?.couleurs?.({ titre: x.titre })));
       if (x.affiche) b.append(photo(image(x.affiche, 'w342'), '', typo)); else typo();
+      b.append(h('i', { class: 'reflet' }));
       return h('button', { class: 'tuile classee absente', 'aria-label': x.titre + ', pas dans ta playlist', onclick: () => avis(`${x.titre} n’est pas dans ta playlist.`) }, h('b', { class: 'rang', 'aria-hidden': 'true' }, i + 1), b, h('span', { class: 'manque' }, 'Pas dans ta playlist'));
     }), { classe: 'classement' });
   }).filter(Boolean);
@@ -470,7 +470,7 @@ async function rafraichir() {
 }
 
 function bienvenue() {
-  const boite = h('div', { class: 'bienvenue' }, h('div', { class: 'logo' }, ...logo()));
+  const boite = h('div', { class: 'bienvenue' }, h('div', { class: 'logo' }, 'hood vision'));
   if (window.Tele) {
     const a = JSON.parse(window.Tele.reception());
     const suite = h('p', { class: 'doux', role: 'status' }, 'En attente de ton téléphone…');
@@ -536,7 +536,7 @@ export const aller = (r) => { if (route() === r) { afficher(); defile().scrollTo
 
 function barre(r) {
   const l = ([id, nom, ic]) => h('a', { href: '#' + id, class: 'onglet o-' + id, 'aria-current': r === id ? 'page' : null, 'data-cle': 'nav-' + id }, icone(ic), h('span', {}, nom));
-  return h('header', { class: 'barre' }, h('a', { class: 'logo', href: '#accueil', tabindex: TELE ? -1 : null, 'aria-label': 'Hood Vision, accueil' }, ...logo()), h('nav', { 'aria-label': 'Menu' }, ONGLETS.map(l)));
+  return h('header', { class: 'barre' }, h('a', { class: 'logo', href: '#accueil', tabindex: TELE ? -1 : null, 'aria-label': 'Hood Vision, accueil' }, 'hood vision'), h('nav', { 'aria-label': 'Menu' }, ONGLETS.map(l)));
 }
 
 export function afficher(garder = false) {
