@@ -26,6 +26,7 @@ import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.PlayerView;
 
 import org.json.JSONArray;
@@ -38,6 +39,7 @@ import java.util.List;
 /** Lecteur vidéo plein écran : pistes son, sous-titres, épisode suivant, et position partagée entre les télés. */
 @UnstableApi
 public class Lecteur extends Activity {
+    private static final int BRAISE = Color.rgb(0xF4, 0x7A, 0x2C);
     private final Handler horloge = new Handler(Looper.getMainLooper());
     private JSONObject demande;
     private ExoPlayer lecteur;
@@ -70,6 +72,8 @@ public class Lecteur extends Activity {
         vue.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
         vue.setControllerShowTimeoutMs(3500);
         vue.setKeepContentOnPlayerReset(true);
+        DefaultTimeBar temps = vue.findViewById(androidx.media3.ui.R.id.exo_progress);
+        if (temps != null) { temps.setPlayedColor(BRAISE); temps.setScrubberColor(Color.WHITE); }
         titre = new TextView(this);
         titre.setTextColor(Color.WHITE);
         titre.setTextSize(20);

@@ -20,7 +20,7 @@ export function ouvrirLecteur({ titre, sousTitre, url, id, debut = 0, suivant, s
     h('div', { class: 'bas' },
       h('div', { class: 'ligne' }, tGauche, barre, tDroite),
       h('div', { class: 'commandes' },
-        bouton('recul', 'Reculer de 10 secondes', () => sauter(-SAUT)), lecture, bouton('avance', 'Avancer de 10 secondes', () => sauter(SAUT)),
+        h('div', { class: 'trio' }, bouton('recul', 'Reculer de 10 secondes', () => sauter(-SAUT)), lecture, bouton('avance', 'Avancer de 10 secondes', () => sauter(SAUT))),
         h('span', { class: 'ressort' }),
         suivant && h('button', { class: 'second', onclick: () => { fermer(true); suivant.lire(); } }, icone('suivant'), 'Épisode suivant'),
         window.WebKitPlaybackTargetAvailabilityEvent && bouton('airplay', 'AirPlay', () => v.webkitShowPlaybackTargetPicker()),

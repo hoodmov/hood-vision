@@ -21,4 +21,4 @@ La clé `tele/app/hoodvision.p12` est publique. Elle sert seulement à installer
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-Code sous licence GPL-3.0, comme le décodeur son [media3-ffmpeg-decoder](https://github.com/jellyfin/jellyfin-androidx-media) de Jellyfin. Polices Anybody et Instrument Sans sous licence OFL. Générateur de QR code de Kazuhiko Arase sous licence MIT.
+Code sous licence GPL-3.0, comme le décodeur son [media3-ffmpeg-decoder](https://github.com/jellyfin/jellyfin-androidx-media) de Jellyfin. Polices Inter Tight et Doto sous licence OFL. Générateur de QR code de Kazuhiko Arase sous licence MIT.

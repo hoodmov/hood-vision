@@ -46,6 +46,8 @@ function fond(f, taille = 'w1280') {
   return b;
 }
 
+const logo = () => [h('img', { src: 'icone-180.png', alt: '', width: 34, height: 34 }), 'Hood Vision'];
+
 // --- morceaux d'interface ------------------------------------------------------
 const etoile = (n) => n > 0 && h('span', { class: 'note' }, icone('etoile'), nombre(n));
 function infos(f) {
@@ -53,6 +55,17 @@ function infos(f) {
   return h('p', { class: 'infos' }, etoile(noteDe(f)), a > 0 && h('span', {}, a),
     f.type === 'film' ? m?.duree > 0 && h('span', {}, duree(m.duree * 60)) : h('span', {}, saisons(f)),
     genresDe(f).slice(0, 3).map((g) => h('span', {}, g)));
+}
+/* Relevé de la fiche : chiffres en points, graduations et repère. */
+function releve(f, pos) {
+  const m = M(f), n = noteDe(f), a = anneeDe(f);
+  const case_ = (nom, valeur, unite, jauge) => h('div', { class: 'case' }, h('span', {}, nom), h('strong', {}, valeur, unite && h('small', {}, unite)), jauge);
+  const regle = (genre, part) => { const b = h('i', { class: genre }); b.style.setProperty('--p', Math.max(0, Math.min(1, part))); return b; };
+  const l = [n > 0 && case_('Note', nombre(n), '/10', regle('graduations', n / 10)),
+    f.type === 'film' ? m?.duree > 0 && case_(pos ? 'Reste' : 'Durée', pos ? Math.max(1, Math.round((pos.d - pos.p) / 60)) : m.duree, 'min', pos && regle('trait', pos.p / pos.d))
+      : case_('Épisodes', f.episodes.length, saisons(f), regle('trait', f.episodes.filter((e) => vu(e.id)).length / f.episodes.length)),
+    a > 0 && case_('Année', a, '')].filter(Boolean);
+  return l.length > 0 && h('div', { class: 'releve' }, l);
 }
 const saisons = (s) => { const n = new Set(s.episodes.map((e) => e.saison)).size; return n + (n > 1 ? ' saisons' : ' saison'); };
 const jauge = (x) => { const b = h('div', { class: 'jauge' }, h('i')); b.firstChild.style.width = Math.min(100, x.p / x.d * 100) + '%'; return b; };
@@ -285,13 +298,14 @@ function fiche(f) {
   return h('article', { class: 'fiche' }, fond(f),
     h('div', { class: 'corps' },
       h('div', { class: 'cote' }, affiche(f, 'w500')),
-      h('div', { class: 'dire' }, h('h1', {}, titreDe(f)), m?.original && plat(m.original) !== plat(titreDe(f)) && h('p', { class: 'original' }, m.original), infos(f),
+      h('div', { class: 'dire' }, h('h1', {}, titreDe(f)), m?.original && plat(m.original) !== plat(titreDe(f)) && h('p', { class: 'original' }, m.original), genresDe(f).length > 0 && h('p', { class: 'infos' }, genresDe(f).slice(0, 4).map((g) => h('span', {}, g))),
         h('div', { class: 'actions' },
           h('button', { class: 'premier', 'data-premier': true, onclick: () => lire(t, { version }) }, icone('lecture'), pos ? `Reprendre${quoi}, reste ${duree(pos.d - pos.p)}` : 'Lecture' + quoi),
           pos && h('button', { class: 'second', onclick: () => lire(t, { debut: 0, version }) }, 'Depuis le début'), neufListe(), boutonVersion),
         m?.synopsis && h('p', { class: 'synopsis' }, m.synopsis),
         !m && h('p', { class: 'doux' }, reglages.tmdb ? 'Aucune fiche trouvée pour ce titre.' : 'Ajoute ta clé TMDB dans les réglages pour afficher les infos et l’affiche.'),
-        m?.real.length > 0 && h('p', { class: 'credit' }, film ? 'Réalisation : ' : 'Création : ', m.real.flatMap((p, i) => [i ? ', ' : '', h('a', { href: '#personne-' + p.id }, p.n)])))),
+        m?.real.length > 0 && h('p', { class: 'credit' }, film ? 'Réalisation : ' : 'Création : ', m.real.flatMap((p, i) => [i ? ', ' : '', h('a', { href: '#personne-' + p.id }, p.n)])),
+        releve(f, film ? pos : null))),
     !film && episodes(f, t),
     m?.acteurs.length > 0 && rangee('Avec', m.acteurs.map((p) => personne(p, p.r)), { classe: 'gens' }),
     rangee(film ? `${m?.real.length > 1 ? 'Des mêmes réalisateurs' : 'Du même réalisateur'}` : 'Des mêmes créateurs', memes.slice(0, 20).map((x) => tuile(x))),
@@ -456,7 +470,7 @@ async function rafraichir() {
 }
 
 function bienvenue() {
-  const boite = h('div', { class: 'bienvenue' }, h('div', { class: 'logo' }, 'HOOD VISION'));
+  const boite = h('div', { class: 'bienvenue' }, h('div', { class: 'logo' }, ...logo()));
   if (window.Tele) {
     const a = JSON.parse(window.Tele.reception());
     const suite = h('p', { class: 'doux', role: 'status' }, 'En attente de ton téléphone…');
@@ -522,7 +536,7 @@ export const aller = (r) => { if (route() === r) { afficher(); defile().scrollTo
 
 function barre(r) {
   const l = ([id, nom, ic]) => h('a', { href: '#' + id, class: 'onglet o-' + id, 'aria-current': r === id ? 'page' : null, 'data-cle': 'nav-' + id }, icone(ic), h('span', {}, nom));
-  return h('header', { class: 'barre' }, h('a', { class: 'logo', href: '#accueil', tabindex: TELE ? -1 : null, 'aria-label': 'Hood Vision, accueil' }, 'HOOD VISION'), h('nav', { 'aria-label': 'Menu' }, ONGLETS.map(l)));
+  return h('header', { class: 'barre' }, h('a', { class: 'logo', href: '#accueil', tabindex: TELE ? -1 : null, 'aria-label': 'Hood Vision, accueil' }, ...logo()), h('nav', { 'aria-label': 'Menu' }, ONGLETS.map(l)));
 }
 
 export function afficher(garder = false) {

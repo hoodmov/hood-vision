@@ -45,7 +45,7 @@ public class Accueil extends Activity {
                 .build();
 
         page = new WebView(this);
-        page.setBackgroundColor(Color.rgb(0x12, 0x0E, 0x17));
+        page.setBackgroundColor(Color.rgb(0x0D, 0x10, 0x16));
         WebSettings r = page.getSettings();
         r.setJavaScriptEnabled(true);
         r.setDomStorageEnabled(true);

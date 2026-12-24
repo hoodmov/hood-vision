@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="sol">#120E17</color>
-    <color name="vif">#FFD23F</color>
+    <color name="sol">#0D1016</color>
+    <color name="vif">#F47A2C</color>
     <style name="HoodVision" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/sol</item>
         <item name="android:colorAccent">@color/vif</item>
