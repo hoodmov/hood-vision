@@ -470,7 +470,7 @@ async function rafraichir() {
 }
 
 function bienvenue() {
-  const boite = h('div', { class: 'bienvenue' }, h('div', { class: 'logo' }, 'hood vision'));
+  const boite = h('div', { class: 'bienvenue' }, h('img', { class: 'logo', src: 'titre.png', alt: 'hood vision', width: 170, height: 40 }));
   if (window.Tele) {
     const a = JSON.parse(window.Tele.reception());
     const suite = h('p', { class: 'doux', role: 'status' }, 'En attente de ton téléphone…');
@@ -536,7 +536,7 @@ export const aller = (r) => { if (route() === r) { afficher(); defile().scrollTo
 
 function barre(r) {
   const l = ([id, nom, ic]) => h('a', { href: '#' + id, class: 'onglet o-' + id, 'aria-current': r === id ? 'page' : null, 'data-cle': 'nav-' + id }, icone(ic), h('span', {}, nom));
-  return h('header', { class: 'barre' }, h('a', { class: 'logo', href: '#accueil', tabindex: TELE ? -1 : null, 'aria-label': 'Hood Vision, accueil' }, 'hood vision'), h('nav', { 'aria-label': 'Menu' }, ONGLETS.map(l)));
+  return h('header', { class: 'barre' }, h('a', { class: 'logo', href: '#accueil', tabindex: TELE ? -1 : null, 'aria-label': 'Hood Vision, accueil' }, h('img', { src: 'titre.png', alt: '', width: 170, height: 40 })), h('nav', { 'aria-label': 'Menu' }, ONGLETS.map(l)));
 }
 
 export function afficher(garder = false) {

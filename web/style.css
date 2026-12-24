@@ -23,7 +23,8 @@ svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
 .erreur{color:var(--alerte)}
 
 /* Menu */
-.logo{flex:none;font-size:27px;line-height:1.2;font-weight:450;letter-spacing:-.05em;white-space:nowrap;color:#ffffff73;text-shadow:0 0 9px #ffffff8c,0 0 2px #ffffff59}
+.logo{flex:none;display:block;margin-inline-start:-6px}
+.logo img{display:block}
 .barre{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:32px;padding:calc(var(--haut) + 16px) var(--bord) 30px;background:linear-gradient(#0d1016d9 30%,#0d101600);pointer-events:none}
 .barre>*{pointer-events:auto}
 .barre nav{display:flex;gap:2px;padding:4px;border-radius:30px;background:var(--verre);box-shadow:var(--filet);position:relative}
@@ -268,7 +269,6 @@ input::placeholder{color:#8b94a3}
 .tele body{overflow:hidden;height:100vh}
 .tele #page{height:100vh;overflow-y:auto;scrollbar-width:none}
 .tele .barre{padding:22px var(--bord) 26px}
-.tele .logo{font-size:25px}
 /* Le flou en direct est trop lourd pour un Chromecast : verre plein sans flou */
 .tele *{backdrop-filter:none!important}
 .tele .barre nav{background:#2a3442e0}
@@ -318,3 +318,13 @@ input::placeholder{color:#8b94a3}
 .tele .case strong{font-size:30px}
 .affiche:has(.jauge) .typo{padding-bottom:19cqw}
 .tele .heros .fond{-webkit-mask:linear-gradient(#000 30%,#0000 62%);mask:linear-gradient(#000 30%,#0000 62%)}
+/* Un Chromecast dessine lentement : fond déjà calculé, ni masque, ni grain, ni transparence empilée */
+.tele body::before{background:url(fond-tele.jpg) center/cover}
+.tele .fond{background:radial-gradient(38% 62% at 74% 34%,color-mix(in srgb,var(--c1) 88%,#fff),var(--c1) 34%,transparent 74%),linear-gradient(200deg,color-mix(in srgb,var(--c2) 60%,#5d7187),var(--c2) 62%)}
+.tele .heros .fond,.tele .fiche>.fond{-webkit-mask:none;mask:none}
+.tele .heros .fond::after{background:linear-gradient(0deg,#0d1016 44%,#0d101600 80%),linear-gradient(90deg,#0d1016d0 10%,#0d101600 66%)}
+.tele .fiche>.fond::after{background:linear-gradient(0deg,#0d1016 4%,#0d101600 70%),linear-gradient(90deg,#0d1016b8,#0d101600 62%)}
+.tele .affiche .typo,.tele .reprise .fond{opacity:1}
+.tele .typo::after{background:repeating-linear-gradient(90deg,#ffffff30 0 1px,#ffffff08 1px 12cqw),repeating-linear-gradient(0deg,#ffffff20 0 1px,#fff0 1px 12cqw)}
+.tele .rangees-tele{-webkit-mask:none}
+.tele .typo span{text-shadow:none}
