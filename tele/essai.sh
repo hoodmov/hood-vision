@@ -32,12 +32,13 @@ trap 'kill $SERVEUR' EXIT
 cap() { sleep "$2"; adb exec-out screencap -p > "captures/$1.png"; echo "capture $1"; }
 touche() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 adb install -r tele/app/build/outputs/apk/release/app-release.apk
+adb shell input keyevent HOME; sleep 45 # l'accueil de la télé finit de s'installer
 adb logcat -c
 adb shell am start -W -n fr.hood.vision/.Accueil
-cap 1-accueil 30
+cap 1-accueil 20
 for i in 1 2 3 4 5; do
   adb shell timeout 20 uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml captures/u.xml >/dev/null 2>&1
-  A=$(grep -oE '10\.0\.2\.[0-9]+:[0-9]+/[a-z0-9]{6}' captures/u.xml | head -1); [ -n "$A" ] && break; sleep 5
+  A=$(grep -oE '10\.0\.2\.[0-9]+:[0-9]+/[a-z0-9]{6}' captures/u.xml | head -1); [ -n "$A" ] && break; adb shell am start -W -n fr.hood.vision/.Accueil; sleep 12
 done
 echo "adresse affichée : $A"
 PORT=$(echo "$A" | sed -E 's/.*:([0-9]+)\/.*/\1/'); CODE=${A##*/}
