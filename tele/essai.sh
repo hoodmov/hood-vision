@@ -9,7 +9,7 @@ printf '1\n00:00:02,000 --> 00:02:50,000\nSous-titre de test\n' > essai/st.srt
 ffmpeg -v error -y -i essai/film.mkv -i essai/st.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=fre essai/film-st.mkv
 { echo '#EXTM3U'; for t in "Film un (2021)" "Film deux (2022)" "Film trois (2023)"; do echo "#EXTINF:-1,$t"; echo "http://10.0.2.2:9000/film-st.mkv?t=${t:5:2}"; done
   for e in 1 2; do echo "#EXTINF:-1,Une série S01E0$e"; echo "http://10.0.2.2:9000/film-st.mkv?e=$e"; done; } > essai/liste.m3u
-python3 - <<'PY' &
+python3 - <<'PY' >/dev/null 2>&1 &
 import http.server, os, re
 class S(http.server.SimpleHTTPRequestHandler):  # avec les demandes partielles, comme un vrai hébergement
     protocol_version = 'HTTP/1.1'
@@ -27,6 +27,8 @@ class S(http.server.SimpleHTTPRequestHandler):  # avec les demandes partielles, 
             except OSError: s.close_connection = True
 http.server.ThreadingHTTPServer(('0.0.0.0', 9000), S).serve_forever()
 PY
+SERVEUR=$! # arrêté à la fin, sinon l'essai ne se termine jamais
+trap 'kill $SERVEUR' EXIT
 cap() { sleep "$2"; adb exec-out screencap -p > "captures/$1.png"; echo "capture $1"; }
 touche() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 adb install -r tele/app/build/outputs/apk/release/app-release.apk
@@ -34,15 +36,15 @@ adb logcat -c
 adb shell am start -W -n fr.hood.vision/.Accueil
 cap 1-accueil 30
 for i in 1 2 3 4 5; do
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml captures/u.xml >/dev/null 2>&1
+  adb shell timeout 20 uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml captures/u.xml >/dev/null 2>&1
   A=$(grep -oE '10\.0\.2\.[0-9]+:[0-9]+/[a-z0-9]{6}' captures/u.xml | head -1); [ -n "$A" ] && break; sleep 5
 done
 echo "adresse affichée : $A"
 PORT=$(echo "$A" | sed -E 's/.*:([0-9]+)\/.*/\1/'); CODE=${A##*/}
 adb forward tcp:18080 "tcp:${PORT:-8080}"
-echo "formulaire : $(curl -s "http://127.0.0.1:18080/$CODE" | grep -o '<title>.*</title>')"
-echo "mauvais code : $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/zzzzzz)"
-echo "envoi : $(curl -s -X POST --data '{"playlist":"http://10.0.2.2:9000/liste.m3u","appareil":"Salon"}' "http://127.0.0.1:18080/$CODE")"
+echo "formulaire : $(curl -s -m 10 "http://127.0.0.1:18080/$CODE" | grep -o '<title>.*</title>')"
+echo "mauvais code : $(curl -s -m 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/zzzzzz)"
+echo "envoi : $(curl -s -m 10 -X POST --data '{"playlist":"http://10.0.2.2:9000/liste.m3u","appareil":"Salon"}' "http://127.0.0.1:18080/$CODE")"
 cap 2-films 10
 touche DPAD_CENTER; cap 3-fiche 3
 touche DPAD_CENTER; cap 4-lecture 14
