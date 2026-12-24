@@ -328,3 +328,4 @@ input::placeholder{color:#8b94a3}
 .tele .typo::after{background:repeating-linear-gradient(90deg,#ffffff30 0 1px,#ffffff08 1px 12cqw),repeating-linear-gradient(0deg,#ffffff20 0 1px,#fff0 1px 12cqw)}
 .tele .rangees-tele{-webkit-mask:none}
 .tele .typo span{text-shadow:none}
+.tele .fiche{background:#0d1016;min-height:100vh}
