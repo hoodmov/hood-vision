@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hood Vision, maquette</title>
+<meta name="claude:search" content="Maquette interactive de Hood Vision, un lecteur personnel de films et séries pour Google TV, iPhone et Mac. On passe de la vue télé, avec une télécommande à l'écran, à la vue iPhone ou Mac. Accueil avec films en cours, tops, tris et filtres par genre, année, note, réalisateur et acteur.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2b2333;color:#f7f3fa;font:16px/1.4 Instrument,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+@font-face{font-family:Instrument;src:url(polices/instrument.woff2) format('woff2');font-weight:400 700}
+.vues{display:flex;justify-content:center;gap:4px;padding:8px 12px;flex:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vues button{min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;color:#c5b9d2}
+.vues button[aria-pressed=true]{background:#f7f3fa;color:#1a1421}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.scene{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;min-height:0}
+.cadre{position:relative;overflow:hidden;background:#120e17;flex:none}
+.cadre iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0;background:#120e17}
+.commande{flex:1;display:flex;align-items:center;justify-content:center;gap:34px;padding:16px;user-select:none;-webkit-user-select:none}
+.croix{position:relative;width:196px;height:196px;border-radius:50%;background:#120e17;flex:none}
+.croix button{position:absolute;display:grid;place-items:center;width:66px;height:66px;border-radius:50%}
+.croix button:active,.cotes button:active{background:#4a3d59}
+.croix .h{inset:0 auto auto 65px}.croix .b{inset:auto auto 0 65px}.croix .g{inset:65px auto auto 0}.croix .d{inset:65px 0 auto auto}
+.croix .ok{inset:63px auto auto 63px;width:70px;height:70px;background:#f7f3fa;color:#1a1421;font-weight:700}
+.croix .ok:active{background:#cfc3da}
+.cotes{display:grid;gap:12px}
+.cotes button{min-height:50px;padding:0 20px;border-radius:25px;background:#120e17;font-weight:600}
+svg{width:26px;height:26px;fill:currentColor}
+@media(orientation:landscape) and (max-height:500px){.vues{position:absolute;z-index:2;inset:0 auto auto 0;flex-direction:column}.scene{flex-direction:row;justify-content:center}.commande{flex:none;flex-direction:column;gap:12px;padding:8px}.croix{transform:scale(.8);margin:-14px}}
+</style>
+</head>
+<body>
+<div class="vues" role="group" aria-label="Choisir l'écran">
+<button data-v="tele" aria-pressed="true">Télé</button><button data-v="iphone" aria-pressed="false">iPhone</button><button data-v="mac" aria-pressed="false">Mac</button>
+</div>
+<div class="scene"><div class="cadre"><iframe title="Hood Vision" allow="fullscreen; autoplay"></iframe></div>
+<div class="commande" aria-label="Télécommande">
+<div class="croix">
+<button class="h" data-t="ArrowUp" aria-label="Haut"><svg viewBox="0 0 24 24"><path d="M12 7.5 5 14.5l1.5 1.5L12 10.5l5.5 5.5 1.5-1.5z"/></svg></button>
+<button class="g" data-t="ArrowLeft" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M7.5 12l7 7 1.5-1.5L10.5 12 16 6.500 14.500 5z"/></svg></button>
+<button class="ok" data-t="Enter">OK</button>
+<button class="d" data-t="ArrowRight" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M16.500 12l-7-7L8 6.500 13.500 12 8 17.500 9.500 19z"/></svg></button>
+<button class="b" data-t="ArrowDown" aria-label="Bas"><svg viewBox="0 0 24 24"><path d="M12 16.500 19 9.500 17.500 8 12 13.500 6.500 8 5 9.500z"/></svg></button>
+</div>
+<div class="cotes"><button data-t="Retour">Retour</button><button data-t="Accueil">Accueil</button></div>
+</div></div>
+<script>
+{
+const cadre = document.querySelector('.cadre'), page = document.querySelector('iframe'), scene = document.querySelector('.scene'), commande = document.querySelector('.commande');
+const TAILLES = { tele: [960, 540, 'tele.html'], iphone: [390, 800, 'web.html'], mac: [1360, 800, 'web.html'] };
+let vue = 'tele';
+function placer() {
+  let [l, h] = TAILLES[vue];
+  const couche = innerWidth > innerHeight && innerHeight <= 500;
+  const L = scene.clientWidth - (vue === 'tele' && couche ? 230 : 0), H = scene.clientHeight - (vue === 'tele' && !couche ? 220 : 0);
+  commande.hidden = vue !== 'tele';
+  commande.style.display = vue === 'tele' ? '' : 'none';
+  if (vue === 'iphone' && innerWidth < 600) { l = L; h = H; } // sur un vrai téléphone : taille réelle
+  const e = Math.min(L / l, H / h, vue === 'iphone' ? 1 : 2);
+  page.style.width = l + 'px'; page.style.height = h + 'px'; page.style.transform = `scale(${e})`;
+  cadre.style.width = l * e + 'px'; cadre.style.height = h * e + 'px';
+  cadre.style.borderRadius = vue === 'iphone' && innerWidth >= 600 ? '34px' : '0';
+  cadre.style.marginBlock = vue === 'mac' ? 'auto' : '0';
+}
+function voir(v) {
+  vue = v;
+  document.querySelectorAll('.vues button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
+  page.src = TAILLES[v][2];
+  placer();
+}
+const envoyer = (t) => page.contentWindow.postMessage({ touche: t }, '*');
+document.querySelector('.vues').addEventListener('click', (e) => { const v = e.target.closest('[data-v]')?.dataset.v; if (v && v !== vue) voir(v); });
+let repete;
+const stop = () => { clearTimeout(repete); clearInterval(repete); };
+commande.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('[data-t]')?.dataset.t;
+  if (!t) return;
+  e.preventDefault();
+  envoyer(t);
+  if (t.startsWith('Arrow')) repete = setTimeout(() => { repete = setInterval(() => envoyer(t), 170); }, 420);
+});
+for (const n of ['pointerup', 'pointercancel', 'pointerleave']) commande.addEventListener(n, stop);
+commande.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => {
+  if (vue !== 'tele') return;
+  const enter = e.key === 'Enter', b = enter && e.target.closest?.('button');
+  if (b) { if (b.dataset.t) envoyer(b.dataset.t); return; }
+  if (/^Arrow/.test(e.key) || enter) { e.preventDefault(); envoyer(e.key); } else if (e.key === 'Escape' || e.key === 'Backspace') envoyer('Retour');
+});
+addEventListener('resize', placer);
+voir('tele');
+}
+</script>
+</body>
+</html>

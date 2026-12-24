@@ -1,0 +1,6 @@
+tele/app/build/
+tele/build/
+tele/.gradle/
+tele/app/src/main/assets/web/
+maquette/sortie/
+*.m3u

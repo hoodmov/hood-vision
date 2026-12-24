@@ -1,0 +1,33 @@
+# Fabrique l'app Android TV et met le site en ligne à chaque modification.
+name: Publier Hood Vision
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  fabriquer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: gradle -p tele assembleRelease --no-daemon --stacktrace
+      - name: Placer l'app à côté du site
+        run: |
+          mkdir site && cp -r web/. site/
+          cp tele/app/build/outputs/apk/release/app-release.apk site/tv.apk
+          ls -la site
+      - uses: actions/upload-artifact@v4
+        with: { name: hood-vision-tv, path: site/tv.apk }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deployer:
+    needs: fabriquer
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

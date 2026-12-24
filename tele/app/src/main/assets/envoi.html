@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Envoyer à Hood Vision</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px 20px 60px;background:#120e17;color:#f7f3fa;font:17px/1.5 -apple-system,system-ui,sans-serif;color-scheme:dark}
+main{max-width:520px;margin:auto}h1{font-size:28px;line-height:1.15;margin:0 0 6px}p{color:#b6abc4;margin:0 0 22px}
+label{display:block;margin:0 0 20px}label strong{display:block}label span{display:block;font-size:14.5px;color:#b6abc4}
+input{width:100%;height:50px;margin-top:6px;border:0;border-radius:9px;background:#33293f;color:inherit;font:16px system-ui;padding:0 14px}input[type=file]{padding:12px}
+button{width:100%;height:52px;border:0;border-radius:9px;background:#fff;color:#120e17;font:650 17px system-ui}button:disabled{opacity:.6}[role=status]{margin-top:16px;color:#ffd23f}
+</style></head><body><main>
+<h1>Envoyer à ta télé</h1><p>Ces infos vont directement à la télé, par ton Wi-Fi.</p>
+<form>
+<label><strong>Clé de synchronisation</strong><span>Si une autre télé est déjà réglée, elle suffit : le reste arrive tout seul.</span><input name="jeton" type="password" autocomplete="off"></label>
+<label><strong>Lien de ta playlist M3U</strong><input name="playlist" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></label>
+<label><strong>Ou un fichier .m3u</strong><input name="fichier" type="file"></label>
+<label><strong>Clé TMDB</strong><span>Pour les affiches et les infos. Gratuite sur themoviedb.org.</span><input name="tmdb" type="password" autocomplete="off"></label>
+<label><strong>Nom de cette télé</strong><input name="appareil" placeholder="Salon, Chambre…" autocomplete="off"></label>
+<button>Envoyer à la télé</button><div role="status"></div></form></main>
+<script>
+document.querySelector('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'), s = f.querySelector('[role=status]');
+  b.disabled = true;
+  try {
+    const v = { jeton: f.jeton.value, playlist: f.playlist.value, tmdb: f.tmdb.value, appareil: f.appareil.value };
+    if (f.fichier.files[0]) v.texte = await f.fichier.files[0].text();
+    const r = await fetch(location.pathname, { method: 'POST', body: JSON.stringify(v) });
+    s.textContent = r.ok ? 'Envoyé. Regarde ta télé.' : 'La télé a refusé l’envoi. Scanne le code à nouveau.';
+  } catch { s.textContent = 'Télé injoignable. Vérifie que ce téléphone est sur le même Wi-Fi.'; }
+  b.disabled = false;
+};
+</script></body></html>
