@@ -8,6 +8,7 @@ import { ecouter, viser } from './touches.js';
 import * as sources from './sources.js';
 import * as synchro from './synchro.js';
 import * as plex from './plex.js';
+import * as compte from './compte.js';
 
 const DEMO = window.HOODVISION_DEMO;
 const TELE = !!window.Tele || DEMO?.tele;
@@ -380,21 +381,24 @@ function champ(id, etiquette, aide, attributs = {}) {
   return h('label', { class: 'champ', for: id }, h('strong', {}, etiquette), aide && h('span', {}, aide), h('input', { id, name: id, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', ...attributs }));
 }
 const TMDB_AIDE = 'Gratuite, sur themoviedb.org, rubrique Paramètres puis API. Elle sert aux affiches et aux infos.';
-const JETON_AIDE = 'Une clé GitHub limitée à ton dépôt privé hood-vision-donnees. Elle partage la reprise de lecture entre tes appareils.';
+const JETON_AIDE = 'Une clé GitHub pour ton dépôt privé hood-vision-donnees, avec les permissions Contents et Gists. Elle crée ton code privé et partage la reprise de lecture.';
 
 function formulaire(surFini) {
   const err = h('p', { class: 'erreur', role: 'alert', hidden: '' });
   const f = h('form', { class: 'formulaire', onsubmit: async (e) => {
     e.preventDefault();
-    const v = Object.fromEntries(new FormData(f)), envoi = f.querySelector('[type=submit]');
+    const v = Object.fromEntries(new FormData(f)), envoi = e.submitter || f.querySelector('[type=submit]'), nom = envoi.textContent;
     err.hidden = true; envoi.disabled = true; envoi.textContent = 'Connexion…';
     try { await recevoirSaisie({ ...v, texte: await f.fichier.files[0]?.text() }); surFini(); } catch (x) { err.textContent = x.message; err.hidden = false; }
-    envoi.disabled = false; envoi.textContent = 'Enregistrer';
+    envoi.disabled = false; envoi.textContent = nom;
   } },
+  !synchro.reliee() && [h('h2', {}, 'J’ai déjà un code privé'),
+    champ('code', 'Code privé', '16 lettres et chiffres. Il remplit tout le reste.', { placeholder: 'XXXX-XXXX-XXXX-XXXX', autocapitalize: 'characters' }),
+    h('button', { class: 'premier seul', type: 'submit' }, 'Se connecter'), h('h2', {}, 'Première mise en route')],
   champ('playlist', 'Lien de ta playlist M3U', '', { type: 'url', inputmode: 'url', placeholder: 'https://…', value: reglages.playlist || '' }),
   h('label', { class: 'champ', for: 'fichier' }, h('strong', {}, 'Ou un fichier .m3u'), h('input', { id: 'fichier', name: 'fichier', type: 'file' })),
   champ('tmdb', 'Clé TMDB', TMDB_AIDE, { type: 'password', value: reglages.tmdb || '' }),
-  champ('jeton', 'Clé de synchronisation', JETON_AIDE + ' Si tu l’as déjà utilisée ailleurs, elle suffit : le reste arrive tout seul.', { type: 'password', value: reglages.jeton || '' }),
+  champ('jeton', 'Clé de synchronisation', JETON_AIDE, { type: 'password', value: reglages.jeton || '' }),
   champ('appareil', 'Nom de cet appareil', '', { value: reglages.appareil || '', placeholder: 'Salon, Chambre, iPhone…' }),
   err, h('div', { class: 'actions' }, h('button', { class: 'premier', type: 'submit' }, 'Enregistrer'),
     h('button', { class: 'second', type: 'button', onclick: async () => { // les vraies affiches, sans playlist
@@ -412,27 +416,42 @@ function formulaire(surFini) {
 }
 
 // Reçoit les réglages, tapés ici ou envoyés depuis le téléphone vers la télé.
-async function recevoirSaisie({ playlist = '', tmdb = '', jeton = '', appareil = '', texte = '' }) {
+async function recevoirSaisie({ code = '', playlist = '', tmdb = '', jeton = '', appareil = '', texte = '' }) {
   regler({ exemple: false });
   if (appareil.trim()) regler({ appareil: appareil.trim() });
-  if (jeton.trim() && jeton.trim() !== reglages.jeton) await synchro.relier(jeton.trim());
-  if (synchro.reliee()) {
-    const commun = await synchro.recevoirReglages();
-    regler({ playlist: playlist.trim() || commun?.playlist || reglages.playlist || '', tmdb: tmdb.trim() || commun?.tmdb || reglages.tmdb || '' });
-  } else regler({ playlist: playlist.trim(), tmdb: tmdb.trim() });
-  if (reglages.playlist && !/^https?:\/\//i.test(reglages.playlist)) throw new Error('Le lien de la playlist doit commencer par http:// ou https://');
-  if (reglages.tmdb) await appeler('configuration');
+  if (code.trim()) await compte.connecter(code);
+  else {
+    if (jeton.trim() && jeton.trim() !== reglages.jeton) await synchro.relier(jeton.trim());
+    const commun = synchro.reliee() ? await synchro.recevoirReglages() : null;
+    regler({ playlist: playlist.trim() || (texte ? '' : commun?.playlist) || '', tmdb: tmdb.trim() || commun?.tmdb || '' });
+    if (reglages.playlist && !/^https?:\/\//i.test(reglages.playlist)) throw new Error('Le lien de la playlist doit commencer par http:// ou https://');
+    if (reglages.tmdb) await appeler('configuration');
+    // Le compte est créé avant de lire la playlist : même si ce navigateur est bloqué, le code marche déjà sur la télé.
+    if (synchro.reliee()) { await synchro.envoyerReglages(); await compte.enregistrer(); }
+  }
   if (texte) bib = await sources.importer(texte);
   await rafraichir();
   if (bib.vide && !reglages.plexJeton) throw new Error('Aucun film trouvé. Vérifie le lien, ou importe le fichier .m3u.');
-  if (synchro.reliee()) { await synchro.envoyerReglages(); await synchro.recevoir(); await synchro.envoyer(); }
+  if (synchro.reliee()) { await synchro.recevoir(); await synchro.envoyer(); }
+  if (synchro.reliee() && !code.trim()) setTimeout(montrerCode, 400);
+}
+function montrerCode() {
+  panneau('Ton code privé', h('div', { class: 'texte' }, h('p', { class: 'code' }, compte.presenter(reglages.code)),
+    h('p', {}, 'Tape-le sur tes autres appareils : tout le reste se remplit tout seul. Garde-le dans tes mots de passe et ne le partage pas.'),
+    h('button', { class: 'premier', 'data-premier': true, onclick: () => document.querySelector('.panneau').fermer() }, 'C’est noté')));
 }
 
-const BLOCAGE = 'Ton hébergement n’autorise pas ce site à lire la playlist. Relie la clé de synchronisation : l’app télé lui transmettra la playlist. Ou importe le fichier .m3u.';
+const blocage = () => 'Ton hébergement n’autorise pas ce site à lire la playlist. ' + (reglages.code
+  ? `Ton compte est prêt quand même : ouvre l’app télé avec le code ${compte.presenter(reglages.code)}, elle transmettra la playlist ici.`
+  : 'Ajoute ton lien dans l’app télé, ou importe le fichier .m3u.');
 async function rafraichir() {
+  if (synchro.reliee()) { // un lien changé sur un autre appareil arrive ici
+    const commun = await synchro.recevoirReglages().catch(() => null);
+    if (commun) regler({ playlist: commun.playlist, tmdb: commun.tmdb || reglages.tmdb });
+  }
   const r = await sources.actualiser();
   bib = r.bib;
-  if (r.pannes.length) { const t = r.pannes.map((p) => (p === 'BLOCAGE' ? BLOCAGE : p)).join(' '); if (bib.vide) throw new Error(t); avis(t); }
+  if (r.pannes.length) { const t = r.pannes.map((p) => (p === 'BLOCAGE' ? blocage() : p)).join(' '); if (bib.vide) throw new Error(t); avis(t); }
   remplirFiches();
 }
 
@@ -441,15 +460,15 @@ function bienvenue() {
   if (window.Tele) {
     const a = JSON.parse(window.Tele.reception());
     const suite = h('p', { class: 'doux', role: 'status' }, 'En attente de ton téléphone…');
-    boite.append(h('div', { class: 'duo' }, h('div', {}, h('h1', {}, 'Ajoute ta playlist avec ton téléphone'),
-      h('ol', {}, h('li', {}, 'Vérifie que le téléphone est sur le même Wi-Fi que la télé.'), h('li', {}, 'Scanne le code avec l’appareil photo.'), h('li', {}, 'Colle le lien de ta playlist, puis envoie.')),
+    boite.append(h('div', { class: 'duo' }, h('div', {}, h('h1', {}, 'Connecte-toi avec ton téléphone'),
+      h('ol', {}, h('li', {}, 'Vérifie que le téléphone est sur le même Wi-Fi que la télé.'), h('li', {}, 'Scanne le code avec l’appareil photo.'), h('li', {}, 'Entre ton code privé, ou le lien de ta playlist, puis envoie.')),
       h('p', {}, 'Sans appareil photo, ouvre cette adresse : ', h('strong', {}, a.adresse)), suite, h('button', { class: 'second', 'data-premier': true, onclick: () => boite.querySelector('.duo').replaceWith(formulaire(() => aller('accueil'))) }, 'Taper avec la télécommande')),
     h('div', { class: 'qr' }, codeQR(a.adresse))));
     window.surReception = async (json) => {
       suite.textContent = 'Reçu. Chargement de tes films…';
       try { await recevoirSaisie(JSON.parse(json)); aller('accueil'); } catch (e) { suite.textContent = e.message; suite.className = 'erreur'; }
     };
-  } else boite.append(h('h1', {}, 'Ajoute ta playlist'), h('p', {}, 'Tout reste sur cet appareil, et dans ton dépôt GitHub privé si tu ajoutes la synchronisation.'), formulaire(() => aller('accueil')));
+  } else boite.append(h('h1', {}, 'Connecte-toi'), formulaire(() => aller('accueil')));
   return boite;
 }
 function codeQR(texte) {
@@ -468,7 +487,7 @@ async function relierPlex(zone) {
     zone.replaceChildren(h('p', {}, 'Sur ton téléphone, ouvre ', h('strong', {}, 'plex.tv/link'), ', connecte-toi à ton compte Plex et tape ce code :'), h('p', { class: 'code' }, code.toUpperCase()), suite);
     for (let i = 0; i < 300 && zone.isConnected; i++) {
       await new Promise((r) => setTimeout(r, 2500));
-      if (await plex.codeValide(id)) { suite.textContent = 'Compte relié. Lecture du serveur…'; await rafraichir(); if (zone.isConnected) afficher(true); return; }
+      if (await plex.codeValide(id)) { if (synchro.reliee()) await compte.enregistrer().catch(() => {}); suite.textContent = 'Compte relié. Lecture du serveur…'; await rafraichir(); if (zone.isConnected) afficher(true); return; }
     }
   } catch (e) { zone.replaceChildren(h('p', { class: 'erreur' }, e.message)); }
 }
@@ -486,6 +505,7 @@ function pageReglages() {
       h('div', { class: 'actions' }, reglages.plexJeton ? h('button', { class: 'second', onclick: async () => { plex.delier(); await rafraichir().catch(() => {}); afficher(true); } }, 'Délier ce compte') : h('button', { class: 'second', onclick: () => relierPlex(zonePlex) }, 'Relier mon compte Plex'))),
     bloc('Affiches et infos', h('p', {}, fiches.reste ? `Recherche des fiches : encore ${fiches.reste.toLocaleString('fr-FR')}.` : `${trouvees.toLocaleString('fr-FR')} fiches trouvées.`), fiches.erreur && h('p', { class: 'erreur' }, fiches.erreur),
       h('p', { class: 'doux' }, 'Fiches, images et notes fournies par TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.')),
+    reglages.code && bloc('Code privé', h('p', {}, 'Il connecte tes autres appareils sans ressaisir les clés.'), h('div', { class: 'actions' }, h('button', { class: 'second', onclick: montrerCode }, 'Afficher le code'))),
     bloc('Reprise entre appareils', h('p', {}, synchro.reliee() || DEMO ? `Active. Cet appareil s’appelle « ${reglages.appareil || 'Sans nom'} ».` : 'Inactive. Ajoute une clé de synchronisation pour reprendre un film d’une pièce à l’autre.')),
     !DEMO && bloc('Tout effacer', h('p', {}, 'Retire la playlist, les clés et l’historique de cet appareil. Les autres appareils ne changent pas.'), h('div', { class: 'actions' }, h('button', { class: 'second', onclick: () => panneau('Tout effacer de cet appareil ?', h('div', { class: 'actions' }, h('button', { class: 'premier', onclick: async () => { await toutEffacer(); location.hash = ''; location.reload(); } }, 'Tout effacer'), h('button', { class: 'second', 'data-premier': true, onclick: () => document.querySelector('.panneau').fermer() }, 'Garder'))) }, 'Tout effacer'))));
 }

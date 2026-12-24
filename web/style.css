@@ -163,9 +163,11 @@ input::placeholder{color:#8f84a0}
 .bloc{margin-top:30px;display:grid;gap:6px}
 .bloc .actions{margin-top:10px}
 .bloc .doux{font-size:15px;max-width:66ch}
-.code{font:800 64px/1.1 Anybody,sans-serif;letter-spacing:.12em;color:var(--vif)}
+.code{font:800 clamp(26px,5vw,44px)/1.2 Anybody,sans-serif;letter-spacing:.04em;overflow-wrap:anywhere;color:var(--vif)}
 .formulaire{display:grid;gap:20px;margin-top:22px;max-width:560px;padding-bottom:40px}
 .formulaire .actions{margin:0}
+.formulaire .seul{justify-self:start}
+.formulaire h2:not(:first-child){margin-top:22px}
 .champ{display:grid;gap:5px}
 .champ span{font-size:14.5px;color:var(--doux)}
 .champ input{width:100%;height:48px;border:0;border-radius:8px;background:var(--sol3);padding:0 14px;font-size:16px}
