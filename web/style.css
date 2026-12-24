@@ -114,6 +114,7 @@ input::placeholder{color:#8f84a0}
 .fiche{position:relative;isolation:isolate;padding-bottom:60px}
 .fiche>.fond{z-index:-1;height:min(72svh,640px)}
 .corps{display:grid;grid-template-columns:clamp(180px,22vw,290px) 1fr;gap:clamp(24px,4vw,56px);align-items:end;padding:calc(var(--haut) + 130px) var(--bord) 10px}
+.fiche .dire>.doux{margin-top:14px}
 .original{margin-top:6px;color:var(--doux)}
 .credit{margin-top:14px;color:var(--doux)}
 .credit a{color:var(--encre);font-weight:600;text-decoration:underline;text-decoration-color:#ffffff50;text-underline-offset:4px}

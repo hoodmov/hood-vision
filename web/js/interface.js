@@ -49,7 +49,7 @@ function fond(f, taille = 'w1280') {
 const etoile = (n) => n > 0 && h('span', { class: 'note' }, icone('etoile'), nombre(n));
 function infos(f) {
   const m = M(f), a = anneeDe(f);
-  return h('p', { class: 'infos' }, etoile(noteDe(f)), a && h('span', {}, a),
+  return h('p', { class: 'infos' }, etoile(noteDe(f)), a > 0 && h('span', {}, a),
     f.type === 'film' ? m?.duree > 0 && h('span', {}, duree(m.duree * 60)) : h('span', {}, saisons(f)),
     genresDe(f).slice(0, 3).map((g) => h('span', {}, g)));
 }

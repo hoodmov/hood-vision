@@ -114,9 +114,7 @@ public class Lecteur extends Activity {
         lecteur.addListener(new Player.Listener() {
             @Override
             public void onMediaItemTransition(MediaItem item, int raison) {
-                if (item == null) return;
-                CharSequence sous = item.mediaMetadata.subtitle;
-                titre.setText(sous == null || sous.length() == 0 ? item.mediaMetadata.title : item.mediaMetadata.title + ", " + sous);
+                nommer(item);
             }
 
             @Override
@@ -151,10 +149,17 @@ public class Lecteur extends Activity {
                 titre.setVisibility(View.VISIBLE);
             }
         });
+        nommer(lecteur.getCurrentMediaItem()); // le premier film est posé avant l'écoute des changements
         vue.setPlayer(lecteur);
         lecteur.setPlayWhenReady(true);
         lecteur.prepare();
         horloge.postDelayed(battement, 5000);
+    }
+
+    private void nommer(MediaItem item) {
+        if (item == null) return;
+        CharSequence sous = item.mediaMetadata.subtitle;
+        titre.setText(sous == null || sous.length() == 0 ? item.mediaMetadata.title : item.mediaMetadata.title + ", " + sous);
     }
 
     private static String message(PlaybackException e) {
@@ -234,7 +239,7 @@ public class Lecteur extends Activity {
     }
 
     private void reessayer() {
-        titre.setText(lecteur.getMediaMetadata().title);
+        nommer(lecteur.getCurrentMediaItem());
         lecteur.prepare();
         lecteur.play();
     }
