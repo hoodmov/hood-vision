@@ -23,7 +23,7 @@ svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
 .erreur{color:var(--alerte)}
 
 /* Menu */
-.logo{flex:none;display:block;margin-inline-start:-4px}
+.logo{flex:none;display:block;margin:-11px 0 -11px -16px}
 .logo img{display:block}
 .barre{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:32px;padding:calc(var(--haut) + 16px) var(--bord) 30px;background:linear-gradient(#0d1016d9 30%,#0d101600);pointer-events:none}
 .barre>*{pointer-events:auto}

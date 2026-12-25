@@ -3,7 +3,8 @@ import asyncio
 import os
 import random
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 from playwright.async_api import async_playwright
 
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
@@ -37,16 +38,32 @@ def marque(fond=True):
 CSS = (f'<!DOCTYPE html><style>@font-face{{font-family:A;src:url(file://{P}web/polices/intertight.woff2);font-weight:100 900}}'
        '*{margin:0}body{font-family:A;overflow:hidden;position:relative}svg{display:block}'
        f'.g{{position:absolute;inset:0;background:url(file://{P}web/grain.png);opacity:.6}}</style>')
-def mise_au_point(taille):
-    """Titre fin et discret : net au début, il perd doucement le point vers la fin."""
-    return (f'<div style="font-size:{taille}px;line-height:1.3;font-weight:400;letter-spacing:-.035em;color:#fff;white-space:nowrap">'
-            + ''.join(f'<i style="font-style:normal;display:inline-block;opacity:{.95 - .05 * i:.2f};filter:blur({(.042 + (i - 1) * .0035) * taille if i else 0:.2f}px)">{"&nbsp;" if c == " " else c}</i>'
-                      for i, c in enumerate('hood vision')) + '</div>')
+TITRE_NET = '<div style="padding:14px 16px;font-size:20px;line-height:1.3;font-weight:400;letter-spacing:-.035em;color:#fff;white-space:nowrap">hood vision</div>'
+TITRE = (136, 54)  # taille affichée, marges comprises pour laisser le flou s'étaler
+ECHELLE = 6
+
+
+def flou_progressif(source, sortie, depart=18.5, fin=108, force=3.4):
+    """Flou en dégradé continu : nul au milieu du h (x = 18,5), maximal au bout du mot (x = 108)."""
+    a = Image.open(source).convert('RGBA').getchannel('A')
+    n = 40
+    piles = np.stack([np.asarray(a.filter(ImageFilter.GaussianBlur(force * ECHELLE * k / (n - 1))), dtype=np.float32) for k in range(n)])
+    x = (np.arange(a.width) + .5) / ECHELLE
+    t = np.clip((x - depart) / (fin - depart), 0, 1)
+    rang = t ** .72 * (n - 1)
+    bas = np.minimum(rang.astype(int), n - 2)
+    part = rang - bas
+    col = np.arange(a.width)
+    alpha = piles[bas, :, col].T * (1 - part) + piles[bas + 1, :, col].T * part
+    alpha *= .96 - .36 * t
+    im = Image.new('RGBA', a.size, (255, 255, 255, 0))
+    im.putalpha(Image.fromarray(np.clip(alpha, 0, 255).astype('uint8')))
+    im.resize((TITRE[0] * 4, TITRE[1] * 4), Image.LANCZOS).save(sortie, optimize=True)
 
 
 BANNIERE = (CSS + '<div style="position:relative;width:320px;height:180px;overflow:hidden;background:linear-gradient(150deg,#51657d,#1a2330 55%,#0a0c11)">'
             '<svg viewBox="0 0 512 512" width="250" height="250" style="position:absolute;left:-58px;top:-35px;overflow:visible">' + marque(False) + '</svg>'
-            '<div style="position:absolute;left:176px;top:72px">' + mise_au_point(26) + '</div><div class="g"></div></div>')
+            '<div style="position:absolute;left:158px;top:54px"><img src="file://' + P + 'web/titre.png" width="177"></div><div class="g"></div></div>')
 
 
 async def main():
@@ -65,15 +82,16 @@ async def main():
         for n, sortie in ((512, 'web/icone-512.png'), (180, 'web/icone-180.png'), (48, 'web/favicon.png'),
                           (144, 'tele/app/src/main/res/mipmap-xxhdpi/icone.png')):
             await tirer(CSS + f'<svg viewBox="32 16 480 480" width="{n}" height="{n}">{marque()}</svg>' + ('<div class="g"></div>' if n > 100 else ''), n, n, 1, sortie)
+        page = await nav.new_page(viewport={'width': TITRE[0], 'height': TITRE[1]}, device_scale_factor=ECHELLE)
+        with open('/tmp/icone.html', 'w') as f:
+            f.write(CSS + TITRE_NET)
+        await page.goto('file:///tmp/icone.html')
+        await page.wait_for_timeout(250)
+        await page.screenshot(path='/tmp/titre-net.png', omit_background=True)
+        flou_progressif('/tmp/titre-net.png', P + 'web/titre.png')
         await tirer(BANNIERE, 320, 180, 2, 'tele/app/src/main/res/drawable-xhdpi/banniere.png')
         # Lumière de fond déjà calculée pour la télé, trop lente à la dessiner elle-même
         await tirer(CSS + '<div style="width:960px;height:540px;background:radial-gradient(60% 60% at 82% -8%,#4a6078b8,transparent 70%),radial-gradient(42% 46% at -6% 62%,#c9481f8c,transparent 72%),radial-gradient(70% 44% at 60% 112%,#5a1420a8,transparent 72%),#0d1016"></div><div class="g"></div>', 960, 540, 1, 'web/fond-tele.jpg')
-        page = await nav.new_page(viewport={'width': 112, 'height': 32}, device_scale_factor=4)
-        with open('/tmp/icone.html', 'w') as f:
-            f.write(CSS + '<div style="padding:3px 4px">' + mise_au_point(20) + '</div>')
-        await page.goto('file:///tmp/icone.html')
-        await page.wait_for_timeout(250)
-        await page.screenshot(path=P + 'web/titre.png', omit_background=True)
         await nav.close()
 
 
