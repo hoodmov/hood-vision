@@ -40,7 +40,7 @@ CSS = (f'<!DOCTYPE html><style>@font-face{{font-family:A;src:url(file://{P}web/p
 def mise_au_point(taille):
     """Titre fin et discret : net au début, il perd doucement le point vers la fin."""
     return (f'<div style="font-size:{taille}px;line-height:1.3;font-weight:400;letter-spacing:-.035em;color:#fff;white-space:nowrap">'
-            + ''.join(f'<i style="font-style:normal;display:inline-block;opacity:{.95 - .05 * i:.2f};filter:blur({(.011 + (i - 1) * .0055) * taille if i else 0:.2f}px)">{"&nbsp;" if c == " " else c}</i>'
+            + ''.join(f'<i style="font-style:normal;display:inline-block;opacity:{.95 - .05 * i:.2f};filter:blur({(.042 + (i - 1) * .0035) * taille if i else 0:.2f}px)">{"&nbsp;" if c == " " else c}</i>'
                       for i, c in enumerate('hood vision')) + '</div>')
 
 
