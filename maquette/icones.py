@@ -43,14 +43,14 @@ TITRE = (136, 54)  # taille affichée, marges comprises pour laisser le flou s'�
 ECHELLE = 6
 
 
-def flou_progressif(source, sortie, depart=18.5, fin=108, force=3.4):
-    """Flou en dégradé continu : nul au milieu du h (x = 18,5), maximal au bout du mot (x = 108)."""
+def flou_progressif(source, sortie, depart=16, fin=108, force=3.4):
+    """Flou en dégradé continu : léger dès le h (x = 16), maximal au bout du mot (x = 108)."""
     a = Image.open(source).convert('RGBA').getchannel('A')
     n = 40
     piles = np.stack([np.asarray(a.filter(ImageFilter.GaussianBlur(force * ECHELLE * k / (n - 1))), dtype=np.float32) for k in range(n)])
     x = (np.arange(a.width) + .5) / ECHELLE
     t = np.clip((x - depart) / (fin - depart), 0, 1)
-    rang = t ** .72 * (n - 1)
+    rang = (.15 + .85 * t ** .8) * (n - 1)  # le h est déjà légèrement flou
     bas = np.minimum(rang.astype(int), n - 2)
     part = rang - bas
     col = np.arange(a.width)
