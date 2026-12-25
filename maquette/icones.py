@@ -37,29 +37,16 @@ def marque(fond=True):
 CSS = (f'<!DOCTYPE html><style>@font-face{{font-family:A;src:url(file://{P}web/polices/intertight.woff2);font-weight:100 900}}'
        '*{margin:0}body{font-family:A;overflow:hidden;position:relative}svg{display:block}'
        f'.g{{position:absolute;inset:0;background:url(file://{P}web/grain.png);opacity:.6}}</style>')
+def mise_au_point(taille):
+    """Titre fin et discret : net au début, il perd doucement le point vers la fin."""
+    return (f'<div style="font-size:{taille}px;line-height:1.3;font-weight:400;letter-spacing:-.035em;color:#fff;white-space:nowrap">'
+            + ''.join(f'<i style="font-style:normal;display:inline-block;opacity:{.95 - .05 * i:.2f};filter:blur({max(0, i - 4) * .0095 * taille:.2f}px)">{"&nbsp;" if c == " " else c}</i>'
+                      for i, c in enumerate('hood vision')) + '</div>')
+
+
 BANNIERE = (CSS + '<div style="position:relative;width:320px;height:180px;overflow:hidden;background:linear-gradient(150deg,#51657d,#1a2330 55%,#0a0c11)">'
             '<svg viewBox="0 0 512 512" width="250" height="250" style="position:absolute;left:-58px;top:-35px;overflow:visible">' + marque(False) + '</svg>'
-            '<div style="position:absolute;left:190px;top:54px;color:#ffffffd0;text-shadow:0 0 9px #ffffff80;font-size:38px;line-height:.94;font-weight:400;letter-spacing:-.045em">hood<br>vision</div><div class="g"></div></div>')
-
-
-# Titre : lettres fondues entre elles comme du verre liquide, nettes à gauche et floues à droite.
-TITRE = '''<!DOCTYPE html><style>@font-face{font-family:A;src:url(file://%sweb/polices/intertight.woff2);font-weight:100 900}*{margin:0}svg{display:block}</style>
-<svg width="620" height="150" viewBox="0 0 620 150"><defs>
-<filter id="liquide" x="-5%%" y="-20%%" width="110%%" height="140%%" color-interpolation-filters="sRGB">
-<feGaussianBlur in="SourceAlpha" stdDeviation="3.9" result="f"/><feComponentTransfer in="f" result="forme"><feFuncA type="linear" slope="9" intercept="-3.1"/></feComponentTransfer>
-<feGaussianBlur in="forme" stdDeviation="3.4" result="relief"/>
-<feSpecularLighting in="relief" surfaceScale="7" specularConstant="1.15" specularExponent="24" lighting-color="#fff" result="eclat"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>
-<feComposite in="eclat" in2="forme" operator="in" result="eclat"/>
-<feFlood flood-color="#dfe7f2" flood-opacity=".34"/><feComposite in2="forme" operator="in" result="corps"/>
-<feMorphology in="forme" operator="erode" radius="1.3" result="creux"/><feComposite in="forme" in2="creux" operator="out" result="bord"/>
-<feFlood flood-color="#fff" flood-opacity=".5"/><feComposite in2="bord" operator="in" result="filet"/>
-<feGaussianBlur in="forme" stdDeviation="9" result="h"/><feFlood flood-color="#fff" flood-opacity=".26"/><feComposite in2="h" operator="in" result="halo"/>
-<feMerge><feMergeNode in="halo"/><feMergeNode in="corps"/><feMergeNode in="filet"/><feMergeNode in="eclat"/></feMerge></filter>
-<filter id="flou" x="-10%%" y="-30%%" width="120%%" height="160%%"><feGaussianBlur stdDeviation="5.5"/></filter>
-<linearGradient id="a"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="z"><stop offset=".5" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
-<mask id="net" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="150"><rect width="620" height="150" fill="url(#a)"/></mask><mask id="mou" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="150"><rect width="620" height="150" fill="url(#z)"/></mask>
-<g id="t"><text x="22" y="104" font-family="A" font-size="112" font-weight="560" letter-spacing="-6" filter="url(#liquide)">hood vision</text></g></defs>
-<g mask="url(#net)"><use href="#t"/></g><g mask="url(#mou)"><g filter="url(#flou)"><use href="#t"/></g></g></svg>''' % P
+            '<div style="position:absolute;left:176px;top:72px">' + mise_au_point(26) + '</div><div class="g"></div></div>')
 
 
 async def main():
@@ -81,9 +68,9 @@ async def main():
         await tirer(BANNIERE, 320, 180, 2, 'tele/app/src/main/res/drawable-xhdpi/banniere.png')
         # Lumière de fond déjà calculée pour la télé, trop lente à la dessiner elle-même
         await tirer(CSS + '<div style="width:960px;height:540px;background:radial-gradient(60% 60% at 82% -8%,#4a6078b8,transparent 70%),radial-gradient(42% 46% at -6% 62%,#c9481f8c,transparent 72%),radial-gradient(70% 44% at 60% 112%,#5a1420a8,transparent 72%),#0d1016"></div><div class="g"></div>', 960, 540, 1, 'web/fond-tele.jpg')
-        page = await nav.new_page(viewport={'width': 560, 'height': 132}, device_scale_factor=1)
+        page = await nav.new_page(viewport={'width': 112, 'height': 32}, device_scale_factor=4)
         with open('/tmp/icone.html', 'w') as f:
-            f.write(TITRE)
+            f.write(CSS + '<div style="padding:3px 4px">' + mise_au_point(20) + '</div>')
         await page.goto('file:///tmp/icone.html')
         await page.wait_for_timeout(250)
         await page.screenshot(path=P + 'web/titre.png', omit_background=True)
