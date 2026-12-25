@@ -18,6 +18,11 @@ jobs:
       - name: Placer l'app à côté du site
         run: |
           mkdir site && cp -r web/. site/
+          # Chaque version a ses propres adresses : un simple rechargement suffit pour voir les nouveautés
+          V=${GITHUB_SHA::8}
+          sed -i -E "s/(style\.css|js\/[a-z]+\.js)\"/\1?v=$V\"/g" site/index.html
+          sed -i -E "s/(from '\.\/[a-z]+\.js)'/\1?v=$V'/g; s/titre\.png(\?v=[0-9]+)?'/titre.png?v=$V'/g" site/js/*.js
+          sed -i -E "s/url\(([a-z\/-]+\.(png|jpg))\)/url(\1?v=$V)/g" site/style.css
           cp tele/app/build/outputs/apk/release/app-release.apk site/tv.apk
           ls -la site
       - uses: actions/upload-artifact@v4
